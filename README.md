@@ -34,6 +34,11 @@ data/
   mini-data.jsonl
 ```
 
+The datasets are based on
+[timjkong/nyt-crossword-data](https://github.com/timjkong/nyt-crossword-data),
+which documents collecting clues from NYT Daily and Mini crossword snapshots
+through November 12, 2024.
+
 Each UTF-8 JSONL record must have string `word` and `clue` fields. Empty answers and
 whitespace-only clues are excluded and counted. Punctuation-only clues are retained.
 Invalid JSON or field types stop
