@@ -18,7 +18,18 @@ npm start
 ```
 
 Open http://127.0.0.1:3001. For development, run `npm run dev` instead and open
-http://127.0.0.1:5173. Both servers bind only to the loopback interface.
+http://127.0.0.1:5173. Both servers bind to the loopback interface by default.
+
+To test the production server with the listen address used on a Node.js web host:
+
+```sh
+npm run build
+HOST=0.0.0.0 PORT=3002 npm start
+```
+
+Open http://127.0.0.1:3002. This setting also accepts connections from your network.
+On a web host, use `npm ci && npm run build` as the build command and `npm start`
+as the start command. Set `HOST=0.0.0.0` and use the host's assigned `PORT`.
 
 The first server startup streams the datasets into `.cache/clues.sqlite`. Subsequent
 starts reuse the index unless a dataset's path, size, or modification time changes.
@@ -49,6 +60,22 @@ Set `CLUE_DATA_DIR` to use another directory containing those two filenames.
 `CLUE_SAMPLE_PATH` overrides the sample puzzle path, which defaults to
 `examples/Creative Cloud Add-Ons v03.TXT`. `PORT` overrides the backend port (default 3001);
 the development proxy expects the default port.
+
+## Static hosting
+
+```sh
+npm run build:static
+npm exec -- vite preview --mode static
+```
+
+Open the URL printed by Vite. The static build includes the sample puzzle and a
+precomputed clue index. The browser loads a small part of the index for each
+selected answer and looks up the suggestions locally.
+
+Publish the contents of `dist-static/` to serve the app on a static host.
+For GitHub Pages, build with `npm ci && npm run build:static` and use
+`dist-static/` as the Pages deployment artifact. Asset paths are relative, so
+the build also works under a repository path such as `/clue-writer/`.
 
 ## Editing and export
 
@@ -99,9 +126,10 @@ variants were combined.
 The processed datasets now preserve clue capitalization from the raw NYT snapshots.
 Frequencies describe these datasets, not an exhaustive historical NYT archive.
 
-All puzzle editing and dataset queries stay local. The app uses no external fonts,
-analytics, or services. Dataset rights are separate from the application; review
-them before publishing or redistributing the corpus.
+Puzzle edits stay in the browser. The static build downloads clue index files
+from the site hosting the app. The app uses no external fonts, analytics, or
+services. Dataset rights are separate from the application; review them before
+publishing or redistributing the corpus.
 
 ## Checks
 

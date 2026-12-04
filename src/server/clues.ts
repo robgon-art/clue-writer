@@ -4,15 +4,13 @@ import { dirname, basename, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { DatabaseSync } from 'node:sqlite';
 import type { DatasetStats, IndexStats, Suggestion } from '../shared/api.ts';
+import { normalizeAnswer } from '../shared/answer.ts';
+
+export { normalizeAnswer };
 
 const alphabet = new Intl.Collator('en', { sensitivity: 'variant', numeric: false });
 function alphabetical(a: string, b: string): number {
   return alphabet.compare(a, b) || (a < b ? -1 : a > b ? 1 : 0);
-}
-
-export function normalizeAnswer(answer: string): string {
-  const canonical = answer.normalize('NFKC').toUpperCase();
-  return canonical.replace(/[^\p{L}\p{N}]/gu, '') || canonical.replace(/\s+/gu, '');
 }
 
 export function normalizeClue(clue: string): string {
@@ -151,6 +149,12 @@ export class ClueIndex {
       clue: String(row.clue),
       occurrences: Number(row.occurrences),
     })));
+  }
+
+  *answers(): IterableIterator<string> {
+    for (const row of this.db.prepare('SELECT DISTINCT answer FROM variants').iterate()) {
+      yield String(row.answer);
+    }
   }
 
   close(): void {

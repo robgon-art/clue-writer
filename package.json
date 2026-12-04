@@ -10,6 +10,7 @@
     "dev": "node scripts/dev.mjs",
     "start": "node src/server/index.ts",
     "build": "tsc --noEmit && vite build",
+    "build:static": "tsc --noEmit && vite build --mode static && node scripts/build-static-data.mjs",
     "test": "node --test src/shared/puzzle.test.ts src/server/clues.test.ts",
     "typecheck": "tsc --noEmit"
   },

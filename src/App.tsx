@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
+import { loadIndexStats, loadSample, lookupClues } from './clue-client.ts';
 import type { ClueResponse, IndexStats } from './shared/api.ts';
 import { exportPuzzle, parsePuzzle } from './shared/puzzle.ts';
 import type { Entry, Puzzle } from './shared/puzzle.ts';
@@ -62,24 +63,6 @@ function restoreDraft(): { draft: Draft | null; error: string } {
   }
 }
 
-async function requestJson<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(path, signal ? { signal } : {});
-  if (!response.ok) {
-    const text = await response.text();
-    let message = `Request failed (${response.status}).`;
-    try {
-      const body: unknown = JSON.parse(text);
-      if (typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string') {
-        message = body.error;
-      }
-    } catch {
-      message += ' Check that the local ClueWriter server is running.';
-    }
-    throw new Error(message);
-  }
-  return response.json() as Promise<T>;
-}
-
 export function App() {
   const [initial] = useState(restoreDraft);
   const [theme, setTheme] = useState<Theme>(restoreTheme);
@@ -114,7 +97,7 @@ export function App() {
   useEffect(() => {
     const controller = new AbortController();
     setServerError('');
-    void requestJson<IndexStats>('/api/status', controller.signal)
+    void loadIndexStats(controller.signal)
       .then(setStats)
       .catch((failure: unknown) => {
         if (!controller.signal.aborted) setServerError(errorMessage(failure));
@@ -146,7 +129,7 @@ export function App() {
     if (!active) return;
     const controller = new AbortController();
     setLoading(true);
-    void requestJson<ClueResponse>(`/api/clues?answer=${encodeURIComponent(active.answer)}`, controller.signal)
+    void lookupClues(active.answer, controller.signal)
       .then(result => {
         if (!controller.signal.aborted) {
           setSuggestions(result);
@@ -193,7 +176,7 @@ export function App() {
     if (!canReplace()) return;
     setOpening(true);
     try {
-      const result = await requestJson<{ filename: string; source: string }>('/api/sample');
+      const result = await loadSample();
       openSource(result.filename, result.source);
     } catch (failure) {
       setError(errorMessage(failure));
@@ -396,7 +379,7 @@ export function App() {
         )}
       </main>
       <footer className="app-footer">
-        <span><span className={`status-dot ${stats && !serverError ? 'ready' : ''}`} />{serverError ? 'Index offline' : stats ? `${formatNumber(stats.indexed)} clue records / ${formatNumber(stats.answers)} answers` : 'Connecting to the local clue index...'}</span>
+        <span><span className={`status-dot ${stats && !serverError ? 'ready' : ''}`} />{serverError ? 'Index offline' : stats ? `${formatNumber(stats.indexed)} clue records / ${formatNumber(stats.answers)} answers` : 'Loading the clue index...'}</span>
         <span>{stats && stats.datasets.some(dataset => dataset.skipped > 0) ? `${stats.datasets.reduce((sum, dataset) => sum + dataset.skipped, 0)} empty records excluded. ` : ''}Made for the art of wordplay.</span>
       </footer>
       <div className="visually-hidden" role="status" aria-live="polite">{announcement}</div>
