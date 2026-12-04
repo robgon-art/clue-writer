@@ -1,6 +1,6 @@
 # ClueWriter
 
-<img width="1681" height="950" alt="image" src="https://github.com/user-attachments/assets/1c6b6497-6e21-4987-8104-bc20e4596e8d" />
+<img width="1218" height="545" alt="image" src="https://github.com/user-attachments/assets/6bc4f6c4-f546-41e7-af6b-1e7f0ec0ca9c" />
 
 
 A crossword clue editor for Across Lite text files. Select an Across or Down
